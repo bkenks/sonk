@@ -1,0 +1,8 @@
+[tools]
+go                              = "latest"
+"go:github.com/spf13/cobra-cli" = "latest"
+
+[shell_alias]
+run      = "go run ."
+addcmd   = "cobra-cli --config .cobra.yaml add"
+fixtasks = "find .config/mise/tasks -type f -exec chmod +x {} +"
