@@ -19,7 +19,7 @@ var names = []string{
 // Config holds the settings read from the config file. Add a field with a
 // mapstructure tag for each key, and its default in setDefaults.
 type Config struct {
-	// Host is the ssh destination of the router.
+	// Host is the ssh destination of the router. It has no default.
 	Host string `mapstructure:"host"`
 	// RemoteFile is the UCI file on the router holding the static leases
 	// and DNS records.
@@ -31,14 +31,14 @@ type Config struct {
 }
 
 func setDefaults(v *viper.Viper) {
-	v.SetDefault("host", "sparky")
 	v.SetDefault("remote_file", "/etc/config/dhcp")
 	v.SetDefault("dhcp_file", "dhcp")
 	v.SetDefault("ssh_config_file", "ssh_config")
 }
 
 // Load reads the config file from the current directory or, failing that,
-// the repository root. No config file is not an error: the defaults apply.
+// the repository root, then the user config directory (see userConfigDir).
+// No config file is not an error: the defaults apply.
 func Load() (Config, error) {
 	v := viper.New()
 	setDefaults(v)
@@ -46,6 +46,9 @@ func Load() (Config, error) {
 	dirs := []string{"."}
 	if root := repoRoot(); root != "" {
 		dirs = append(dirs, root)
+	}
+	if dir := userConfigDir(); dir != "" {
+		dirs = append(dirs, dir)
 	}
 	if path := find(dirs...); path != "" {
 		v.SetConfigFile(path)
@@ -62,6 +65,20 @@ func Load() (Config, error) {
 	c.DHCPFile = expandHome(c.DHCPFile)
 	c.SSHConfigFile = expandHome(c.SSHConfigFile)
 	return c, nil
+}
+
+// userConfigDir returns $XDG_CONFIG_HOME/sonk, or ~/.config/sonk when the
+// variable is unset or not an absolute path. os.UserConfigDir is not used
+// because it ignores XDG_CONFIG_HOME on macOS.
+func userConfigDir() string {
+	if xdg := os.Getenv("XDG_CONFIG_HOME"); filepath.IsAbs(xdg) {
+		return filepath.Join(xdg, "sonk")
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return ""
+	}
+	return filepath.Join(home, ".config", "sonk")
 }
 
 // expandHome replaces a leading "~" in path with the user's home directory,

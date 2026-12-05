@@ -52,6 +52,9 @@ func runSync(cmd *cobra.Command) error {
 	host := flagOr(cmd, "host", cfg.Host)
 	remote := flagOr(cmd, "remote-file", cfg.RemoteFile)
 	dest := flagOr(cmd, "output", cfg.DHCPFile)
+	if host == "" {
+		return errors.New("no router host: set \"host\" in the config file or pass --host")
+	}
 
 	data, err := router.Fetch(ctx, host, remote)
 	if err != nil {

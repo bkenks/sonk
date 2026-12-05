@@ -69,7 +69,7 @@ Include /path/to/ssh_config
 
 ## Configuration
 
-sonk reads an optional YAML config file from the current directory or, failing that, the repository root. The first file found is used, in this order:
+sonk reads an optional YAML config file from the current directory or, failing that, the repository root, then `$XDG_CONFIG_HOME/sonk` (`~/.config/sonk` when `XDG_CONFIG_HOME` is unset). The first file found is used, with these names tried in each directory in this order:
 
 `.sonk.yml`, `.sonk.yaml`, `sonk.yml`, `sonk.yaml`
 
@@ -77,7 +77,7 @@ Flags take precedence over the config file. Relative paths are resolved from the
 
 | Key               | Default            | Description                                   |
 | ----------------- | ------------------ | --------------------------------------------- |
-| `host`            | `sparky`           | ssh destination of the router                 |
+| `host`            | none (required)    | ssh destination of the router                 |
 | `remote_file`     | `/etc/config/dhcp` | File to read on the router                    |
 | `dhcp_file`       | `dhcp`             | Local copy written by `sonk sync`             |
 | `ssh_config_file` | `ssh_config`       | ssh config written by `sonk ssh-config`       |
